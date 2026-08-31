@@ -25,9 +25,56 @@ mark{background:#f4df75;color:#222}.status{font:12px Arial;color:var(--muted)}
 </div>
 <main class="reader"><div class="meta">Até Amanhã: Amor • Livro 1</div><h1 id="titulo"></h1><div id="texto"></div></main>
 <script>
-const livro=[
-{n:1,w:"Emily",t:"O texto do Capítulo 1 será colocado aqui."},
-{n:2,w:"Ryan",t:"O texto do Capítulo 2 será colocado aqui."}
+const livro = [
+  {n:1, c:"Emily", t:"Emily Carter começa um novo capítulo de sua vida. Entre mudanças, amizades e sonhos, ela tenta descobrir o que realmente deseja para o futuro."},
+
+  {n:2, c:"Ryan", t:"Ryan Mitchell observa tudo ao seu redor enquanto tenta entender as mudanças que estão acontecendo em sua vida. Ele não imaginava que uma nova pessoa mudaria seus planos."},
+
+  {n:3, c:"Emily", t:"Emily conversa com Olivia e Sofia sobre os acontecimentos recentes. As duas amigas percebem que Emily está diferente, mesmo que ela ainda não queira admitir."},
+
+  {n:4, c:"Ryan", t:"Ryan passa algum tempo com Lucas e Jackie. Entre conversas e brincadeiras, ele acaba falando sobre Emily e percebe que está começando a pensar nela mais do que esperava."},
+
+  {n:5, c:"Emily", t:"Um encontro inesperado faz Emily e Ryan conversarem novamente. Aos poucos, os dois descobrem que têm mais coisas em comum do que imaginavam."},
+
+  {n:6, c:"Ryan", t:"Ryan começa a perceber que gosta da companhia de Emily. Mesmo sem saber exatamente o que sente, ele decide não fugir daquela amizade."},
+
+  {n:7, c:"Emily", t:"Emily enfrenta um dia difícil e encontra apoio em suas amigas. No fim do dia, uma conversa com Ryan faz tudo parecer um pouco mais leve."},
+
+  {n:8, c:"Ryan", t:"Ryan pensa sobre o que aconteceu e percebe que algumas pessoas chegam à nossa vida justamente quando menos esperamos."},
+
+  {n:9, c:"Emily", t:"Emily e Ryan passam mais tempo juntos. A amizade entre os dois fica cada vez mais importante, mas Emily começa a perceber que seus sentimentos estão mudando."},
+
+  {n:10, c:"Ryan", t:"Ryan também começa a entender seus sentimentos. Ele decide ser sincero consigo mesmo e não deixar que o medo estrague algo que pode ser especial."},
+
+  {n:11, c:"Emily", t:"Uma situação inesperada coloca a amizade dos dois à prova. Emily precisa decidir se vai confiar em Ryan ou deixar que uma dúvida cresça entre eles."},
+
+  {n:12, c:"Ryan", t:"Ryan tenta esclarecer tudo. Pela primeira vez, ele fala abertamente sobre o quanto aquela amizade significa para ele."},
+
+  {n:13, c:"Emily", t:"Emily percebe que confiança é construída aos poucos. Ela decide deixar o passado para trás e dar uma nova chance aos momentos que está vivendo."},
+
+  {n:14, c:"Ryan", t:"Ryan passa a valorizar ainda mais as pequenas coisas: uma conversa, uma risada e a presença de alguém que faz seus dias melhores."},
+
+  {n:15, c:"Emily", t:"Uma noite especial reúne Emily, suas amigas e Ryan. Entre conversas e lembranças, Emily percebe que algumas memórias ficam para sempre."},
+
+  {n:16, c:"Ryan", t:"Ryan começa a pensar no futuro. Ele sabe que ainda tem muito para aprender, mas sente que não precisa enfrentar tudo sozinho."},
+
+  {n:17, c:"Emily", t:"Emily enfrenta uma escolha importante. Ela conversa com Sofia e entende que crescer também significa tomar decisões difíceis."},
+
+  {n:18, c:"Ryan", t:"Ryan descobre que nem sempre pode controlar o que acontece. O que ele pode controlar é a maneira como trata as pessoas que são importantes para ele."},
+
+  {n:19, c:"Emily", t:"Emily e Ryan têm uma conversa sincera sobre seus sonhos e seus medos. Pela primeira vez, os dois percebem que podem construir algo baseado em confiança e respeito."},
+
+  {n:20, c:"Ryan", t:"Ryan decide não esconder mais o que sente. Ele sabe que o futuro é incerto, mas acredita que algumas pessoas valem a coragem de tentar."},
+
+  {n:21, c:"Emily", t:"Emily olha para tudo o que aconteceu desde o começo e percebe o quanto mudou. Ela já não é a mesma garota que iniciou essa história."},
+
+  {n:22, c:"Ryan", t:"Ryan também percebe suas mudanças. As experiências que viveu ensinaram que amadurecer não significa ter todas as respostas."},
+
+  {n:23, c:"Emily", t:"Uma nova oportunidade aparece diante de Emily. Ela precisa decidir entre permanecer no que conhece ou seguir em direção a algo novo."},
+
+  {n:24, c:"Ryan", t:"Ryan descobre a decisão de Emily e entende que algumas despedidas também podem ser o começo de uma nova etapa."},
+
+  {n:25, c:"Emily", t:"Emily encerra essa primeira parte da história olhando para o futuro. Ela sabe que ainda existem muitas perguntas sem resposta, mas agora tem coragem para descobrir o que vem depois. Algumas histórias não terminam quando uma página acaba. Elas continuam além das páginas."}
 ];
 let i=+localStorage.getItem("aap_cap")||0, fs=+localStorage.getItem("aap_fs")||20;
 const sel=document.getElementById("cap");
