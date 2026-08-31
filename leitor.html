@@ -1,89 +1,414 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Leitor — Além das Páginas</title>
+
 <style>
-:root{--bg:#0d0a1d;--panel:#181229;--text:#fff;--muted:#cfc8dc;--paper:#181229;--accent:#e98bb9}
-body.light{--bg:#f6f2ed;--panel:#fff;--text:#27222a;--muted:#655e65;--paper:#fff}
-body.sepia{--bg:#efe3c5;--panel:#f7edd8;--text:#40362a;--muted:#6e5d48;--paper:#f7edd8}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:Georgia,serif}
-.toolbar{position:sticky;top:0;z-index:5;background:var(--panel);border-bottom:1px solid #4b3560;padding:8px;display:flex;gap:7px;flex-wrap:wrap;align-items:center}
-button,select,input{padding:9px;border-radius:9px;border:1px solid #4b3560;background:var(--panel);color:var(--text)}
-input{flex:1;min-width:130px}.reader{max-width:820px;margin:auto;padding:30px 24px 80px;background:var(--paper);min-height:92vh}
-h1{font-size:32px}.meta{font:13px Arial;color:var(--muted)}#texto{font-size:20px;line-height:1.8;white-space:pre-wrap}
-mark{background:#f4df75;color:#222}.status{font:12px Arial;color:var(--muted)}
-</style></head>
+:root{
+  --bg:#0d0a1d;
+  --panel:#181229;
+  --text:#fff;
+  --muted:#aaa;
+  --accent:#e58abb;
+}
+
+*{box-sizing:border-box}
+
+body{
+  margin:0;
+  background:var(--bg);
+  color:var(--text);
+  font-family:Georgia,serif;
+}
+
+.toolbar{
+  position:sticky;
+  top:0;
+  z-index:10;
+  background:var(--panel);
+  padding:12px;
+  display:flex;
+  gap:8px;
+  align-items:center;
+  flex-wrap:wrap;
+}
+
+button,select,input{
+  padding:10px;
+  border-radius:9px;
+  border:1px solid #3b3155;
+  background:#171126;
+  color:var(--text);
+  font-size:16px;
+}
+
+button{
+  cursor:pointer;
+}
+
+select{
+  flex:1;
+  min-width:180px;
+}
+
+input{
+  flex:1;
+  min-width:130px;
+}
+
+.reader{
+  max-width:820px;
+  margin:auto;
+  padding:40px 20px;
+}
+
+.meta{
+  font-size:15px;
+  color:#bbb;
+  margin-bottom:25px;
+}
+
+h1{
+  font-size:42px;
+  margin-bottom:25px;
+}
+
+.texto{
+  font-size:22px;
+  line-height:1.8;
+}
+
+.status{
+  color:#aaa;
+  font-size:13px;
+}
+</style>
+</head>
+
 <body>
+
 <div class="toolbar">
-<a href="index.html" style="color:var(--text)">← Biblioteca</a>
-<button onclick="anterior()">←</button><select id="cap" onchange="ir(this.value)"></select><button onclick="proximo()">→</button>
-<button onclick="fonte(-1)">A−</button><button onclick="fonte(1)">A+</button>
-<button onclick="tema()">Tema</button><button onclick="marcar()">Marcar</button>
-<input id="busca" placeholder="Pesquisar..." onkeydown="if(event.key==='Enter')pesquisar()">
-<span class="status" id="status"></span>
+
+<a href="index.html" style="color:white;text-decoration:none">
+← Biblioteca
+</a>
+
+<button onclick="anterior()">←</button>
+
+<select id="cap" onchange="mostrar(this.value)"></select>
+
+<button onclick="proximo()">→</button>
+
+<button onclick="fonte(-1)">A−</button>
+<button onclick="fonte(1)">A+</button>
+
+<button onclick="tema()">Tema</button>
+
+<input id="busca" placeholder="Pesquisar..." oninput="buscar()">
+
+<span class="status" id="status">Progresso salvo</span>
+
 </div>
-<main class="reader"><div class="meta">Até Amanhã: Amor • Livro 1</div><h1 id="titulo"></h1><div id="texto"></div></main>
+
+<main class="reader">
+
+<div class="meta">
+Até Amanhã: Amor • Livro 1
+</div>
+
+<h1 id="titulo"></h1>
+
+<div class="texto" id="texto"></div>
+
+</main>
+
 <script>
+
 const livro = [
-  {n:1, c:"Emily", t:"Emily Carter começa um novo capítulo de sua vida. Entre mudanças, amizades e sonhos, ela tenta descobrir o que realmente deseja para o futuro."},
 
-  {n:2, c:"Ryan", t:"Ryan Mitchell observa tudo ao seu redor enquanto tenta entender as mudanças que estão acontecendo em sua vida. Ele não imaginava que uma nova pessoa mudaria seus planos."},
+{
+n:1,
+c:"Emily",
+t:"Emily Carter começa um novo capítulo de sua vida. Entre mudanças, amizades e sonhos, ela tenta descobrir o que realmente deseja para o futuro."
+},
 
-  {n:3, c:"Emily", t:"Emily conversa com Olivia e Sofia sobre os acontecimentos recentes. As duas amigas percebem que Emily está diferente, mesmo que ela ainda não queira admitir."},
+{
+n:2,
+c:"Ryan",
+t:"Ryan Mitchell observa as mudanças ao seu redor e começa a perceber que alguns encontros podem mudar completamente seus planos."
+},
 
-  {n:4, c:"Ryan", t:"Ryan passa algum tempo com Lucas e Jackie. Entre conversas e brincadeiras, ele acaba falando sobre Emily e percebe que está começando a pensar nela mais do que esperava."},
+{
+n:3,
+c:"Emily",
+t:"Emily conversa com Olivia e Sofia sobre seus sonhos, suas inseguranças e tudo o que espera encontrar nessa nova fase."
+},
 
-  {n:5, c:"Emily", t:"Um encontro inesperado faz Emily e Ryan conversarem novamente. Aos poucos, os dois descobrem que têm mais coisas em comum do que imaginavam."},
+{
+n:4,
+c:"Ryan",
+t:"Ryan passa algum tempo com Lucas e Jackie e percebe que seus amigos enxergam coisas que ele ainda não consegue compreender."
+},
 
-  {n:6, c:"Ryan", t:"Ryan começa a perceber que gosta da companhia de Emily. Mesmo sem saber exatamente o que sente, ele decide não fugir daquela amizade."},
+{
+n:5,
+c:"Emily",
+t:"Um encontro inesperado faz Emily olhar para sua rotina de uma maneira diferente."
+},
 
-  {n:7, c:"Emily", t:"Emily enfrenta um dia difícil e encontra apoio em suas amigas. No fim do dia, uma conversa com Ryan faz tudo parecer um pouco mais leve."},
+{
+n:6,
+c:"Ryan",
+t:"Ryan começa a perceber que Emily ocupa cada vez mais espaço em seus pensamentos."
+},
 
-  {n:8, c:"Ryan", t:"Ryan pensa sobre o que aconteceu e percebe que algumas pessoas chegam à nossa vida justamente quando menos esperamos."},
+{
+n:7,
+c:"Emily",
+t:"Emily enfrenta um dia complicado, mas encontra apoio em suas melhores amigas."
+},
 
-  {n:9, c:"Emily", t:"Emily e Ryan passam mais tempo juntos. A amizade entre os dois fica cada vez mais importante, mas Emily começa a perceber que seus sentimentos estão mudando."},
+{
+n:8,
+c:"Ryan",
+t:"Ryan pensa sobre o que está sentindo e tenta entender por que aquela garota se tornou tão importante."
+},
 
-  {n:10, c:"Ryan", t:"Ryan também começa a entender seus sentimentos. Ele decide ser sincero consigo mesmo e não deixar que o medo estrague algo que pode ser especial."},
+{
+n:9,
+c:"Emily",
+t:"Emily e Ryan passam mais tempo juntos e descobrem que têm mais coisas em comum do que imaginavam."
+},
 
-  {n:11, c:"Emily", t:"Uma situação inesperada coloca a amizade dos dois à prova. Emily precisa decidir se vai confiar em Ryan ou deixar que uma dúvida cresça entre eles."},
+{
+n:10,
+c:"Ryan",
+t:"Ryan também começa a enxergar Emily de uma forma diferente e decide não ignorar seus sentimentos."
+},
 
-  {n:12, c:"Ryan", t:"Ryan tenta esclarecer tudo. Pela primeira vez, ele fala abertamente sobre o quanto aquela amizade significa para ele."},
+{
+n:11,
+c:"Emily",
+t:"Uma situação inesperada aproxima Emily e Ryan ainda mais."
+},
 
-  {n:13, c:"Emily", t:"Emily percebe que confiança é construída aos poucos. Ela decide deixar o passado para trás e dar uma nova chance aos momentos que está vivendo."},
+{
+n:12,
+c:"Ryan",
+t:"Ryan tenta esclarecer o que realmente deseja e percebe que algumas decisões podem mudar seu futuro."
+},
 
-  {n:14, c:"Ryan", t:"Ryan passa a valorizar ainda mais as pequenas coisas: uma conversa, uma risada e a presença de alguém que faz seus dias melhores."},
+{
+n:13,
+c:"Emily",
+t:"Emily percebe que a amizade entre eles está se transformando em algo especial."
+},
 
-  {n:15, c:"Emily", t:"Uma noite especial reúne Emily, suas amigas e Ryan. Entre conversas e lembranças, Emily percebe que algumas memórias ficam para sempre."},
+{
+n:14,
+c:"Ryan",
+t:"Ryan passa a valorizar cada momento ao lado de Emily e começa a imaginar como seria seu futuro com ela."
+},
 
-  {n:16, c:"Ryan", t:"Ryan começa a pensar no futuro. Ele sabe que ainda tem muito para aprender, mas sente que não precisa enfrentar tudo sozinho."},
+{
+n:15,
+c:"Emily",
+t:"Uma noite especial reúne Emily e Ryan e deixa sentimentos difíceis de esconder."
+},
 
-  {n:17, c:"Emily", t:"Emily enfrenta uma escolha importante. Ela conversa com Sofia e entende que crescer também significa tomar decisões difíceis."},
+{
+n:16,
+c:"Ryan",
+t:"Ryan começa a pensar no quanto sua vida mudou desde que Emily apareceu."
+},
 
-  {n:18, c:"Ryan", t:"Ryan descobre que nem sempre pode controlar o que acontece. O que ele pode controlar é a maneira como trata as pessoas que são importantes para ele."},
+{
+n:17,
+c:"Emily",
+t:"Emily enfrenta uma escolha importante e precisa decidir o que realmente deseja."
+},
 
-  {n:19, c:"Emily", t:"Emily e Ryan têm uma conversa sincera sobre seus sonhos e seus medos. Pela primeira vez, os dois percebem que podem construir algo baseado em confiança e respeito."},
+{
+n:18,
+c:"Ryan",
+t:"Ryan descobre que nem sempre é possível controlar o que o coração sente."
+},
 
-  {n:20, c:"Ryan", t:"Ryan decide não esconder mais o que sente. Ele sabe que o futuro é incerto, mas acredita que algumas pessoas valem a coragem de tentar."},
+{
+n:19,
+c:"Emily",
+t:"Emily e Ryan têm uma conversa sincera sobre seus sentimentos e sobre tudo o que aconteceu entre eles."
+},
 
-  {n:21, c:"Emily", t:"Emily olha para tudo o que aconteceu desde o começo e percebe o quanto mudou. Ela já não é a mesma garota que iniciou essa história."},
+{
+n:20,
+c:"Ryan",
+t:"Ryan decide não esconder mais o que sente e encara uma decisão importante."
+},
 
-  {n:22, c:"Ryan", t:"Ryan também percebe suas mudanças. As experiências que viveu ensinaram que amadurecer não significa ter todas as respostas."},
+{
+n:21,
+c:"Emily",
+t:"Emily olha para tudo o que viveu e percebe o quanto mudou desde o início dessa história."
+},
 
-  {n:23, c:"Emily", t:"Uma nova oportunidade aparece diante de Emily. Ela precisa decidir entre permanecer no que conhece ou seguir em direção a algo novo."},
+{
+n:22,
+c:"Ryan",
+t:"Ryan também percebe suas mudanças e entende que algumas pessoas chegam para transformar nossa vida."
+},
 
-  {n:24, c:"Ryan", t:"Ryan descobre a decisão de Emily e entende que algumas despedidas também podem ser o começo de uma nova etapa."},
+{
+n:23,
+c:"Emily",
+t:"Uma nova oportunidade aparece para Emily e coloca seus planos para o futuro à prova."
+},
 
-  {n:25, c:"Emily", t:"Emily encerra essa primeira parte da história olhando para o futuro. Ela sabe que ainda existem muitas perguntas sem resposta, mas agora tem coragem para descobrir o que vem depois. Algumas histórias não terminam quando uma página acaba. Elas continuam além das páginas."}
+{
+n:24,
+c:"Ryan",
+t:"Ryan descobre a decisão de Emily e precisa escolher como seguir em frente."
+},
+
+{
+n:25,
+c:"Emily",
+t:"Emily encerra essa primeira parte de sua história olhando para o futuro e para tudo o que ainda está por acontecer."
+}
+
 ];
-let i=+localStorage.getItem("aap_cap")||0, fs=+localStorage.getItem("aap_fs")||20;
-const sel=document.getElementById("cap");
-livro.forEach((c,k)=>{let o=document.createElement("option");o.value=k;o.textContent=`Capítulo ${c.n} — ${c.w}`;sel.appendChild(o)});
-function render(){let c=livro[i];sel.value=i;document.getElementById("titulo").textContent=`Capítulo ${c.n} — ${c.w}`;document.getElementById("texto").textContent=c.t;document.getElementById("texto").style.fontSize=fs+"px";localStorage.setItem("aap_cap",i);localStorage.setItem("aap_fs",fs);document.getElementById("status").textContent="Progresso salvo";scrollTo(0,0)}
-function ir(v){i=+v;render()}function anterior(){if(i>0){i--;render()}}function proximo(){if(i<livro.length-1){i++;render()}}
-function fonte(n){fs=Math.max(14,Math.min(32,fs+n));render()}
-function tema(){document.body.classList.toggle("light");if(!document.body.classList.contains("light"))document.body.classList.toggle("sepia")}
-function marcar(){let s=getSelection();if(!s||s.isCollapsed)return;let r=s.getRangeAt(0);if(!document.getElementById("texto").contains(r.commonAncestorContainer))return;let m=document.createElement("mark");try{r.surroundContents(m)}catch(e){}}
-function pesquisar(){let q=document.getElementById("busca").value.toLowerCase();let k=livro.findIndex(c=>c.t.toLowerCase().includes(q));if(k>=0){i=k;render()}else alert("Palavra não encontrada neste livro.")}
-render();
-</script></body></html>
+
+let i = Number(localStorage.getItem("aap_cap") || 0);
+let fs = Number(localStorage.getItem("aap_fs") || 22);
+
+const sel = document.getElementById("cap");
+const titulo = document.getElementById("titulo");
+const texto = document.getElementById("texto");
+const buscaInput = document.getElementById("busca");
+
+function montarMenu(){
+
+  sel.innerHTML="";
+
+  livro.forEach((cap,index)=>{
+
+    const option=document.createElement("option");
+
+    option.value=index;
+    option.textContent=
+      "Capítulo " + cap.n + " — " + cap.c;
+
+    sel.appendChild(option);
+
+  });
+
+}
+
+function mostrar(index){
+
+  i=Number(index);
+
+  const cap=livro[i];
+
+  titulo.textContent=
+    "Capítulo " + cap.n + " — " + cap.c;
+
+  texto.textContent=cap.t;
+
+  texto.style.fontSize=fs+"px";
+
+  sel.value=i;
+
+  localStorage.setItem("aap_cap",i);
+  localStorage.setItem("aap_fs",fs);
+
+  document.getElementById("status").textContent=
+    "Capítulo "+cap.n+" de "+livro.length;
+
+  window.scrollTo({
+    top:0,
+    behavior:"smooth"
+  });
+}
+
+function anterior(){
+
+  if(i>0){
+    mostrar(i-1);
+  }
+
+}
+
+function proximo(){
+
+  if(i<livro.length-1){
+    mostrar(i+1);
+  }
+
+}
+
+function fonte(valor){
+
+  fs+=valor;
+
+  if(fs<16) fs=16;
+  if(fs>32) fs=32;
+
+  texto.style.fontSize=fs+"px";
+
+  localStorage.setItem("aap_fs",fs);
+
+}
+
+function tema(){
+
+  if(document.body.dataset.tema==="claro"){
+
+    document.body.dataset.tema="escuro";
+
+    document.documentElement.style.setProperty("--bg","#0d0a1d");
+    document.documentElement.style.setProperty("--panel","#181229");
+    document.documentElement.style.setProperty("--text","#fff");
+
+  }else{
+
+    document.body.dataset.tema="claro";
+
+    document.documentElement.style.setProperty("--bg","#efe3c5");
+    document.documentElement.style.setProperty("--panel","#f7edd8");
+    document.documentElement.style.setProperty("--text","#30271f");
+
+  }
+
+}
+
+function buscar(){
+
+  const termo=buscaInput.value.toLowerCase().trim();
+
+  if(!termo){
+    mostrar(i);
+    return;
+  }
+
+  const encontrado=livro.findIndex(cap=>
+    (
+      cap.c+" "+cap.t
+    ).toLowerCase().includes(termo)
+  );
+
+  if(encontrado>=0){
+    mostrar(encontrado);
+  }
+
+}
+
+montarMenu();
+mostrar(i);
+
+</script>
+
+</body>
+</html>
